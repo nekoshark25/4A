@@ -41,6 +41,7 @@
 \usepackage{algpseudocode}
 \usepackage{fancyhdr}
 \usepackage{geometry}
+\usepackage{xltabular}
 \geometry{top=26mm, bottom=20mm, left=16mm, right=16mm, headheight=26pt}
 
 % 埋め込みリンク・しおりの設定
