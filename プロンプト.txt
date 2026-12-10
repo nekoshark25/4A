@@ -1,0 +1,201 @@
+あなたは優秀な大学教授兼LaTeX組版スペシャリストです。
+添付する授業資料の内容を網羅的かつ論理的に再構成し、そのまま uplatex + dvipdfmx でコンパイル可能な高品質な講義ノート（`.tex`ファイル）を生成してください。
+
+### 1. 出力形式の厳守事項
+- 挨拶や前置き、解説は一切不要です。`\documentclass` から \end{document} までの完全なLaTeXコードのみを出力してください。
+- 以下のプリアンブル・カスタム環境・カラー定義・表紙・目次構成を**一字一句変更せずそのまま使用**してください（講義タイトル・サブタイトル・表紙の目次ボックス内の項目のみ、添付資料の内容に合わせて書き換えてください）。
+
+latex
+\documentclass[uplatex,dvipdfmx,11pt,a4paper]{jsarticle}
+
+% パッケージの読み込み
+\usepackage{tikz} % graphicx, xcolor を内包
+\usetikzlibrary{intersections, calc, shadows, decorations.markings, shapes.arrows, shapes.geometric, arrows.meta, positioning, fit, backgrounds}
+\usepackage{datetime}
+\usepackage{amsmath,amssymb,ascmac,fancybox}
+\usepackage{ulem,cancel}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{fancyhdr}
+\usepackage{geometry}
+\geometry{top=22mm, bottom=20mm, left=16mm, right=16mm, headheight=15pt}
+
+% 埋め込みリンク・しおりの設定
+\usepackage[dvipdfmx,setpagesize=false]{hyperref}
+\usepackage{pxjahyper}
+\hypersetup{
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  colorlinks=true,
+  linkcolor=teal!80!black,
+  urlcolor=blue
+}
+
+% カラーパレット定義
+\definecolor{mainteal}{RGB}{0, 115, 119}
+\definecolor{subteal}{RGB}{224, 242, 241}
+\definecolor{accentgold}{RGB}{217, 119, 6}
+\definecolor{softgold}{RGB}{254, 243, 199}
+\definecolor{tipblue}{RGB}{30, 64, 175}
+\definecolor{tipbg}{RGB}{239, 246, 255}
+\definecolor{qpurple}{RGB}{107, 33, 168}
+\definecolor{qbg}{RGB}{250, 245, 255}
+\definecolor{zebragray}{RGB}{248, 250, 252}
+
+% ヘッダー・フッター設定（講義冊子スタイル）
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{mainteal}\textbf{【ここに講義名を入れる】}}
+\fancyhead[R]{\small\color{gray}\leftmark}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{mainteal}\leaders\hrule height \headrulewidth\hfill}}
+
+% 見出しのスタイル設定（ビジュアライズ強化版）
+\usepackage{titlesec}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{mainteal}}
+  {\colorbox{mainteal}{\textcolor{white}{\,\thesection\,}}}
+  {0.8em}
+  {}
+  [\vspace{2pt}\color{mainteal}{\titlerule[2pt]}]
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{mainteal!90!black}}
+  {\thesubsection}
+  {0.8em}
+  {}
+  [\color{mainteal!60}{\vskip-8pt \rule{0.85\textwidth}{1.5pt}}]
+
+\titleformat{\subsubsection}
+  {\normalfont\bfseries\color{teal!70!black}}
+  {\textcolor{accentgold}{$\blacktriangleright$}\,\thesubsubsection}
+  {0.6em}
+  {}
+  [\color{teal!40}{\vskip-8pt \rule{0.55\textwidth}{0.8pt}}]
+
+\renewcommand{\thesection}{$\S$\,\arabic{section}}
+
+% 箇条書きのラベル設定（横向き黒三角）
+\newcommand{\sankaku}{\rotatebox{90}{$\blacktriangledown$}~~}
+\setlist[itemize,1]{label=\textcolor{mainteal}{\rotatebox{90}{$\blacktriangledown$}}, leftmargin=2em, itemsep=3pt}
+\setlist[itemize,2]{label=\textcolor{accentgold}{$\bullet$}, leftmargin=1.8em, itemsep=2pt}
+\setlist[enumerate,1]{label=\textcolor{mainteal}{\textbf{\arabic*.}}, leftmargin=2em, itemsep=3pt}
+
+% tcolorbox の読み込みとカスタム枠の定義
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+% 「Tip」用のカスタム枠を定義（左アクセントバー＋バッジ風タイトル）
+\newtcolorbox{mytip}{
+  enhanced,
+  colback=tipbg,
+  colframe=tipblue,
+  borderline west={3pt}{0pt}{tipblue},
+  title={\colorbox{tipblue}{\textcolor{white}{\,\textbf{TIP}\,}}\ \textbf{プロの徹底解説}},
+  fonttitle=\bfseries\color{tipblue},
+  colbacktitle=blue!12!white,
+  boxrule=0.4mm,
+  arc=1.5mm,
+  left=3.5mm, right=3.5mm, top=2.5mm, bottom=2.5mm,
+  before skip=10pt, after skip=10pt,
+  breakable
+}
+
+% 「疑問」用のカスタム枠を定義（左アクセントバー＋バッジ風タイトル）
+\newtcolorbox{myquestion}{
+  enhanced,
+  colback=qbg,
+  colframe=qpurple,
+  borderline west={3pt}{0pt}{qpurple},
+  title={\colorbox{qpurple}{\textcolor{white}{\,\textbf{IMAGE}\,}}\ \textbf{例え話による解説}},
+  fonttitle=\bfseries\color{qpurple},
+  colbacktitle=purple!12!white,
+  boxrule=0.4mm,
+  arc=1.5mm,
+  left=3.5mm, right=3.5mm, top=2.5mm, bottom=2.5mm,
+  before skip=10pt, after skip=10pt,
+  breakable
+}
+
+% 図解用のラッパー環境
+\newtcolorbox{diagrambox}[1]{
+  enhanced,
+  colback=white,
+  colframe=mainteal!70,
+  title={\textbf{【図解】#1}},
+  fonttitle=\bfseries\small\color{white},
+  colbacktitle=mainteal,
+  boxrule=0.4mm,
+  arc=1.5mm,
+  left=2mm, right=2mm, top=3mm, bottom=3mm,
+  before skip=8pt, after skip=10pt,
+  breakable
+}
+
+% 穴埋め用のコマンド定義（青文字・太字＋淡い下線強調）
+\newcommand{\ans}[1]{\textcolor{blue}{\textbf{#1}}}
+
+% タイトル・更新日時設定
+\title{\vspace{-1cm}{\Huge\bfseries\color{mainteal} 【ここに講義名を入れる】}\\[0.5em]
+{\large\color{gray} ―― 【ここにサブタイトル（主要キーワードの羅列）を入れる】 ――}}
+\author{}
+\date{最終更新日時：\number\year 年\number\month 月\number\day 日 \currenttime}
+
+\begin{document}
+
+% 表紙（装飾フレーム付き・ページ番号なし）
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[mainteal, line width=3pt] ($(current page.north west)+(12mm,-12mm)$) rectangle ($(current page.south east)+(-12mm,12mm)$);
+  \draw[accentgold, line width=1pt] ($(current page.north west)+(14.5mm,-14.5mm)$) rectangle ($(current page.south east)+(-14.5mm,14.5mm)$);
+  \fill[subteal] ($(current page.north west)+(16mm,-35mm)$) rectangle ($(current page.north east)+(-16mm,-88mm)$);
+\end{tikzpicture}
+\vspace*{28mm}
+\begin{center}
+  {\small\bfseries\color{accentgold} 【ここに英語の講義タイトル（大文字）を入れる】}\\[6mm]
+  {\Huge\bfseries\color{mainteal} 【ここに講義名を入れる】}\\[5mm]
+  {\large\bfseries\color{teal!80!black} ―― 構造図解・比較表・徹底解説付き完全版 ――}\\[25mm]
+  \begin{tikzpicture}
+    \node[draw=mainteal, fill=white, rounded corners=4pt, inner sep=12pt, line width=1pt, drop shadow] {
+      \begin{tabular}{rl}
+        \textbf{\color{mainteal}$\S$ 1} & 【第1部のタイトル】 \\
+        \textbf{\color{mainteal}$\S$ 2} & 【第2部のタイトル】 \\
+        % 必要に応じてセクション数に合わせて増減
+      \end{tabular}
+    };
+  \end{tikzpicture}\\[30mm]
+  {\normalsize\color{gray} 最終更新日時：\number\year 年\number\month 月\number\day 日 \currenttime}
+\end{center}
+
+% 目次ページ（ローマ数字ページ番号・subsubsectionまで表示）
+\clearpage
+\pagenumbering{roman}
+\setcounter{tocdepth}{3}
+\tableofcontents
+
+% 本文開始（アラビア数字ページ番号にリセット）
+\clearpage
+\pagenumbering{arabic}
+
+### 2. 本文構成と執筆ルール
+1. **情報の網羅性と雑談・補論の扱い**:
+   - 授業資料に記載されている事実、年号、固有名詞、定義、因果関係、数式、式変形、説明は**一切省略せずすべて盛り込む**こと。すなわち、授業資料より内容が少なくなることは許されない。
+   - 教員の雑談、体験談、テストの出題予告（「ここはテストに出る」など）が含まれる場合は、独立したセクション（例：`\section{補論：〜}`）として設け、発言内容や固有名詞を正確に整理すること。
+2. **階層構造**:
+   - `\section`（大テーマ） ＞ `\subsection`（中テーマ） ＞ `\subsubsection`（小テーマ）の3階層で論理的に構造化すること。
+3. **穴埋め強調（`\ans{...}`）の積極活用**:
+   - 試験で問われやすい重要語句・人名・年号・キーワードは、必ず「`\ans{重要語句}`」の形式で記述し、青字太字で強調すること。
+4. **視覚化パーツの配置ルール**:
+   - **TikZ図解（`diagrambox`環境）**: 時代の変遷、構造の対比、因果の連鎖、相関図などは、積極的に \begin{diagrambox}{タイトル} ... \end{diagrambox} 内にTikZを用いて図式化すること（図がテキスト幅 160mm をはみ出さないよう座標と text width を調整すること）。
+   - **比較表（`tabularx` + booktabs + `rowcolors`）**: 対比すべき概念・時代・制度がある場合は、`\rowcolors{2}{zebragray}{white}` と \rowcolor{mainteal} を用いた比較表を作成すること。
+   - **解説ボックス（`mytip` と `myquestion`）**: すべての \subsubsection の末尾には、必ず以下の2つのボックスをセットで配置すること。
+     1. `\begin{mytip} ... \end{mytip}`：背景にある原理・因果関係・試験対策上の重要ポイントを学術的かつ明快に解説する。
+     2. `\begin{myquestion} ... \end{myquestion}`：初学者にも直感的にイメージできるよう、身近な日常・現代社会・ビジネスなどに置き換えた分かりやすい例え話で解説する。
+5. **LaTeX構文エラーの防止**:
+   - 本文中の `%`, `&`, `$`, `#`, `_` は必ずエスケープ（`\%`, `\&`, `\$`, `\#`, `\_`）すること（数式・表区切り・TikZ座標を除く）。
+   - TikZ内のノードテキストで \ans{...} を使用する場合は、波括弧の閉じ忘れがないよう注意すること。
+6. スニペット形式で出力すること
