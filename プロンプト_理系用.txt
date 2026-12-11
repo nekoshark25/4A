@@ -469,9 +469,26 @@ x+\frac{b}{2a} &= \pm\frac{\sqrt{b^2-4ac}}{2a} \why{両辺の平方根をとる}
    - 1つのセルに長文を入れず、1セルあたり全角40字程度を目安にする。1ページに収まらない表（目安：15行超）は、複数の表に分割する。
    - セル内で改行したい場合は `\makecell[l]{1行目\\2行目}`、複数行にまたがるセルは `\multirow` を使う。
 4. 表の直前の行は空行にするか `\par` で区切ること。
-5. 式を表に入れる場合は、セルの中で `$...$` を使う。長い式はセルに入れず、表の外に `align` で書いて `\eqref` で参照する。
+5. 式を表に入れる場合は、セルの中で `$...$` を使う。長い式はセルに入れず、表の外に `align` で書いて `\eqref` で参照する。表のセル内で式番号と根拠を示したい場合は、そのセルの式の直後に `\whynt{eq:名前}{根拠}` を書く。`\whyn` と `\why` は内部で `\tag` を使うため、表の中では使えない。
 6. 行数が多い表（目安：10行以上）、およびすべての「公式・定理一覧」「穴埋めチェック表」は、tabularx ではなく xltabular 環境で書くこと。見出し行は \endfirsthead と \endhead の前の両方に書き、\bottomrule は \endlastfoot の前に置く。次の形にならうこと。
-（上の xltabular のコード例をここに貼る）
+{\small
+\rowcolors{2}{zebragray}{white}
+\renewcommand{\arraystretch}{1.3}
+\begin{xltabular}{\linewidth}{>{\bfseries\raggedright\arraybackslash}p{30mm} X p{22mm}}
+\toprule
+\rowcolor{mainteal}\textcolor{white}{\textbf{語句}} & \textcolor{white}{\textbf{説明}} & \textcolor{white}{\textbf{登場する章}} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{mainteal}\textcolor{white}{\textbf{語句}} & \textcolor{white}{\textbf{説明}} & \textcolor{white}{\textbf{登場する章}} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+語句1 & 説明 & $\S$ 1 \\
+語句2 & 説明 & $\S$ 2 \\
+\end{xltabular}
+}
 
 #### 2-7. 図解（`diagrambox`）
 1. 時代の変遷、構造の対比、因果の連鎖、相関図、数式の変形の流れ、関数のグラフ、回路、アルゴリズムなどは、積極的に `\begin{diagrambox}{タイトル} ... \end{diagrambox}` の中で図式化すること。
@@ -543,7 +560,7 @@ x+\frac{b}{2a} &= \pm\frac{\sqrt{b^2-4ac}}{2a} \why{両辺の平方根をとる}
 #### 2-8. その他のTeX機能の活用
 1. **相互参照**：重要な式・定理・図には `\label` を付け、本文から `\eqref`・`\ref` で参照すること。ラベル名は `eq:`・`thm:`・`lem:`・`ex:` などの接頭辞を付ける。章をまたぐ参照も積極的に行う。
 2. 定理・補題・命題・系・例題のラベルは、\begin{theorem}{名称}{ラベル} の2つ目の引数に、接頭辞なしの名前（例：fourier_conv）で書くこと。環境が自動で thm:、lem:、prop:、cor:、ex: を前に付けるため、参照するときは \ref{thm:fourier_conv}、\ref{lem:...}、\ref{prop:...}、\ref{cor:...}、\ref{ex:...} と書く。引数の中に thm: などの接頭辞を自分で書いてはならない。
-3. 式のラベルは eq:名前 の形で付け、\eqref{eq:名前} で参照する。参照したい式（結果の式、後の章で使う式、公式一覧に載せる式）の行は、\why ではなく \whyn{eq:名前}{根拠} で終えること。\why の行に \label を書いてはならない。\whyn は align、align*、gather、gather* の中でのみ使い、aligned、split、cases の中では使わない。
+3. 式のラベルは eq:名前 の形で付け、\eqref{eq:名前} で参照する。参照したい式（結果の式、後の章で使う式、公式一覧に載せる式）の行は、\why ではなく \whyn{eq:名前}{根拠} で終えること。\why の行に \label を書いてはならない。\whyn は align、align*、gather、gather* の中でのみ使い、aligned、split、cases の中では使わない。表（tabularx・xltabular）のセルの中では、`\whyn` の代わりに `\whynt{eq:名前}{根拠}` を使う。`\whynt` は `\whyn` と同じ見た目で式番号を1つ消費し、`\eqref{eq:名前}` で参照できる。
 4. mydef 環境には番号がないため、\ref で参照してはならない。「定義6.1」のように、資料の番号を文字で書く。
 5. **脚注**：補足的な注意（用語の別名、歴史的経緯、証明の細部など）は `\footnote{...}` を使ってよい。ただし、枠・表・TikZ・見出しの中では使わない。
 6. **2段組**：短い項目を並べる場合は、枠の外で `multicols` 環境を使ってよい。
@@ -554,7 +571,7 @@ x+\frac{b}{2a} &= \pm\frac{\sqrt{b^2-4ac}}{2a} \why{両辺の平方根をとる}
 #### 2-9. LaTeX構文エラーの防止
 1. 本文中の `%`, `&`, `$`, `#`, `_` は必ずエスケープ（`\%`, `\&`, `\$`, `\#`, `\_`）すること（数式・表区切り・TikZ座標を除く）。
 2. 見出し（`\section` など）に数式を含める場合は、`\texorpdfstring{$\nabla f$}{∇f}` のように PDF しおり用の代替文字列を付けること。
-3. `\why` は `align`・`align*`・`gather`・`gather*`・`equation` の中で、1行につき1回だけ使うこと。`aligned`・`split`・`cases` の中では使わない（`\tag` が使えないため）。`\why` を付けた行には、式番号は付かない。
+3. `\why` は `align`・`align*`・`gather`・`gather*`・`equation` の中で、1行につき1回だけ使うこと。`aligned`・`split`・`cases` の中では使わない（`\tag` が使えないため）。`\why` を付けた行には、式番号は付かない。`\whyn` と `\why` は、表（tabularx・xltabular）のセルの中では絶対に使わないこと（`\tag not allowed here` エラーになる）。表のセルでは `\whynt` を使う。逆に、`\whynt` は `align` 系の数式環境の中では使わない。
 4. 環境の開始と終了は必ず対応させ、入れ子の順序を守ること。
 5. 未定義のコマンド・環境・TikZスタイル・ライブラリは使わないこと。プリアンブルに書かれたものだけを使う（`physics` パッケージのコマンド `\qty`（物理）、`\dv`（3引数）などは使えない。`\qty` は siunitx のもの）。
 6. `\begin{figure}`、`\begin{table}`、およびフロートの `[h]` 指定は使わないこと。
