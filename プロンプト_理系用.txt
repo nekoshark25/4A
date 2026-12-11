@@ -140,7 +140,7 @@
 \newcommand{\dd}{\mathrm{d}}
 \newcommand{\dv}[2]{\frac{\mathrm{d}#1}{\mathrm{d}#2}}
 \newcommand{\pdv}[2]{\frac{\partial #1}{\partial #2}}
-\newcommand{\transp}{^{\mathsf{T}}}
+\newcommand{\transp}{{}^{\mathsf{T}}}
 \newcommand{\vect}[1]{\bm{#1}}
 \newcommand{\mat}[1]{\bm{#1}}
 
