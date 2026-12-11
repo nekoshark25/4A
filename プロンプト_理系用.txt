@@ -300,6 +300,9 @@
 \makeatletter
 \newcommand{\whyn}[2]{\refstepcounter{equation}\ltx@label{#1}\tag*{\textcolor{gray}{\small $\Leftarrow$ #2}\quad\textcolor{black}{(\theequation)}}}
 \makeatother
+\makeatletter
+\newcommand{\whynt}[2]{\refstepcounter{equation}\phantomsection\label{#1}\hfill\textcolor{gray}{\small $\Leftarrow$ #2}\quad\textcolor{black}{(\theequation)}}
+\makeatother
 \newcommand{\hoso}{\textcolor{accentgold}{\textbf{【補】}}}
 \newcommand{\kakunin}{\textcolor{warnred}{\textbf{【要確認】}}}
 
